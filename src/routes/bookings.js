@@ -3,11 +3,11 @@ const router = express.Router();
 const pool = require('../db/pool');
 const send = require('../emails/send');
 const templates = require('../emails/templates');
-const { Client, Environment } = require('square');
+const { SquareClient, SquareEnvironment } = require('square');
 
-const squareClient = new Client({
-  accessToken: process.env.SQUARE_ACCESS_TOKEN,
-  environment: process.env.SQUARE_ENVIRONMENT === 'production' ? Environment.Production : Environment.Sandbox
+const squareClient = new SquareClient({
+  token: process.env.SQUARE_ACCESS_TOKEN,
+  environment: process.env.SQUARE_ENVIRONMENT === 'production' ? SquareEnvironment.Production : SquareEnvironment.Sandbox
 });
 
 // POST create a new booking with payment
@@ -39,17 +39,18 @@ router.post('/', async (req, res) => {
     // Process Square payment
     let paymentId = null;
     if (source_id && process.env.SQUARE_ACCESS_TOKEN) {
-      const { result } = await squareClient.paymentsApi.createPayment({
+      const response = await squareClient.payments.create({
         sourceId: source_id,
         idempotencyKey: `booking-${Date.now()}-${Math.random().toString(36).slice(2)}`,
         amountMoney: {
-          amount: BigInt(amount * 100), // Convert to cents
+          amount: BigInt(amount * 100),
           currency: 'USD'
         },
+        locationId: process.env.SQUARE_LOCATION_ID,
         buyerEmailAddress: email,
         note: `Sophisticated Signatures — ${service}${addons?.length ? ' + ' + addons.join(', ') : ''}`
       });
-      paymentId = result.payment.id;
+      paymentId = response.payment.id;
     }
 
     const addonsList = addons?.length ? addons.join(', ') : null;
