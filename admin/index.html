@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Sophisticated Signatures</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #C9A098; --gold-dark: #A87870; --black: #0D0F0E;
+      --dark: #1E2923; --mid: #4A5C53; --cream: #F0F5F2;
+      --white: #FBFDFB; --emerald-deep: #0F4A32;
+    }
+    body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--dark); font-weight: 300; line-height: 1.6; }
+
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .login-box { background: var(--white); padding: 48px 40px; max-width: 400px; width: 100%; }
+    .login-box h1 { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; color: var(--black); margin-bottom: 8px; }
+    .login-box p { font-size: 13px; color: var(--mid); margin-bottom: 28px; }
+    .login-box label { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mid); display: block; margin-bottom: 6px; }
+    .login-box input { width: 100%; padding: 12px 14px; border: 1px solid #ddd; font-family: 'Jost', sans-serif; font-size: 14px; margin-bottom: 16px; outline: none; }
+    .login-box input:focus { border-color: var(--gold); }
+    .login-box button { width: 100%; background: var(--gold); color: var(--white); border: none; padding: 14px; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; }
+    .login-box button:hover { background: var(--gold-dark); }
+    .login-error { color: #c0392b; font-size: 13px; margin-bottom: 12px; display: none; }
+
+    .dashboard { display: none; }
+    .dash-header { background: var(--emerald-deep); padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; }
+    .dash-header h1 { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--white); font-weight: 400; letter-spacing: 0.05em; }
+    .dash-header button { background: none; border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.7); padding: 8px 16px; font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+    .dash-header button:hover { border-color: var(--gold); color: var(--gold); }
+
+    .tabs { display: flex; gap: 0; background: var(--white); border-bottom: 1px solid #e0e0e0; }
+    .tab { padding: 14px 24px; font-size: 12px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border-bottom: 2px solid transparent; color: var(--mid); }
+    .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    .tab-content { display: none; padding: 32px; }
+    .tab-content.active { display: block; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--white); }
+    th { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mid); text-align: left; padding: 12px 16px; border-bottom: 2px solid #eee; }
+    td { padding: 14px 16px; border-bottom: 1px solid #f0f0f0; font-size: 13px; color: var(--dark); }
+    .status-confirmed { color: #27ae60; font-weight: 400; }
+    .status-cancelled { color: #c0392b; font-weight: 400; }
+    .status-completed { color: var(--mid); font-weight: 400; }
+
+    .action-btn { padding: 6px 14px; font-size: 11px; font-family: 'Jost', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid #ddd; background: none; cursor: pointer; margin-right: 6px; }
+    .action-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .action-btn.danger { border-color: #e74c3c; color: #e74c3c; }
+    .action-btn.danger:hover { background: #e74c3c; color: #fff; }
+
+    .avail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .avail-card { background: var(--white); padding: 20px; border-left: 3px solid var(--gold); }
+    .avail-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 500; color: var(--black); margin-bottom: 12px; }
+    .avail-card label { font-size: 11px; color: var(--mid); display: block; margin-bottom: 4px; }
+    .avail-card input[type="time"] { padding: 8px; border: 1px solid #ddd; font-family: 'Jost', sans-serif; font-size: 13px; width: 100%; margin-bottom: 8px; }
+    .avail-card .toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .avail-card button { background: var(--gold); color: var(--white); border: none; padding: 8px 16px; font-size: 11px; font-family: 'Jost', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+
+    .blocked-form { display: flex; gap: 12px; margin-bottom: 24px; align-items: flex-end; }
+    .blocked-form input { padding: 10px; border: 1px solid #ddd; font-family: 'Jost', sans-serif; font-size: 13px; }
+    .blocked-form button { background: var(--gold); color: var(--white); border: none; padding: 10px 20px; font-size: 11px; font-family: 'Jost', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+    .blocked-list { display: flex; flex-direction: column; gap: 8px; }
+    .blocked-item { background: var(--white); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--white); padding: 32px; max-width: 420px; width: 100%; }
+    .modal h2 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; margin-bottom: 20px; }
+    .modal label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--mid); display: block; margin-bottom: 6px; }
+    .modal input { width: 100%; padding: 10px; border: 1px solid #ddd; font-family: 'Jost', sans-serif; font-size: 13px; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 12px; margin-top: 8px; }
+    .modal-actions button { flex: 1; padding: 12px; font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; border: none; }
+    .modal-actions .save { background: var(--gold); color: var(--white); }
+    .modal-actions .cancel { background: #eee; color: var(--dark); }
+
+    .empty { text-align: center; padding: 60px 20px; color: var(--mid); font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <h1>Sophisticated Signatures</h1>
+    <p>Admin Dashboard</p>
+    <p class="login-error" id="loginError">Invalid email or password</p>
+    <form onsubmit="login(event)">
+      <label>Email</label>
+      <input type="email" id="loginEmail" required />
+      <label>Password</label>
+      <input type="password" id="loginPassword" required />
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <div class="dash-header">
+    <h1>Sophisticated Signatures — Admin</h1>
+    <button onclick="logout()">Sign Out</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('bookings')">Bookings</div>
+    <div class="tab" onclick="switchTab('schedule')">Schedule</div>
+    <div class="tab" onclick="switchTab('blocked')">Blocked Dates</div>
+  </div>
+
+  <!-- BOOKINGS TAB -->
+  <div class="tab-content active" id="tab-bookings">
+    <table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Service</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="bookingsBody"></tbody>
+    </table>
+    <div class="empty" id="bookingsEmpty" style="display:none;">No bookings yet.</div>
+  </div>
+
+  <!-- SCHEDULE TAB -->
+  <div class="tab-content" id="tab-schedule">
+    <div class="avail-grid" id="availGrid"></div>
+  </div>
+
+  <!-- BLOCKED DATES TAB -->
+  <div class="tab-content" id="tab-blocked">
+    <div class="blocked-form">
+      <div>
+        <label style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#4A5C53;display:block;margin-bottom:6px;">Date</label>
+        <input type="date" id="blockDate" />
+      </div>
+      <div>
+        <label style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#4A5C53;display:block;margin-bottom:6px;">Reason (optional)</label>
+        <input type="text" id="blockReason" placeholder="e.g. Holiday" />
+      </div>
+      <button onclick="blockDate()">Block Date</button>
+    </div>
+    <div class="blocked-list" id="blockedList"></div>
+  </div>
+</div>
+
+<!-- RESCHEDULE MODAL -->
+<div class="modal-overlay" id="rescheduleModal">
+  <div class="modal">
+    <h2>Reschedule Appointment</h2>
+    <input type="hidden" id="rescheduleId" />
+    <label>New Date</label>
+    <input type="date" id="rescheduleDate" />
+    <label>New Time</label>
+    <input type="time" id="rescheduleTime" />
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal()">Cancel</button>
+      <button class="save" onclick="submitReschedule()">Reschedule</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin + '/api';
+let token = localStorage.getItem('ss_token');
+
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// Check if already logged in
+if (token) showDashboard();
+
+async function login(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  try {
+    const res = await fetch(`${API}/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    token = data.token;
+    localStorage.setItem('ss_token', token);
+    showDashboard();
+  } catch {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  token = null;
+  localStorage.removeItem('ss_token');
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginWrap').style.display = 'flex';
+}
+
+function showDashboard() {
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  loadBookings();
+  loadSchedule();
+  loadBlockedDates();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function headers() {
+  return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+}
+
+function formatDate(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function formatTime(t) {
+  const [h, m] = t.split(':');
+  const hr = parseInt(h);
+  return `${hr % 12 || 12}:${m} ${hr >= 12 ? 'PM' : 'AM'}`;
+}
+
+function locationLabel(type) {
+  return { mobile: 'Mobile', office: 'In-Office', remote: 'Remote (RON)' }[type] || type;
+}
+
+// BOOKINGS
+async function loadBookings() {
+  try {
+    const res = await fetch(`${API}/admin/bookings`, { headers: headers() });
+    if (res.status === 401) return logout();
+    const bookings = await res.json();
+    const body = document.getElementById('bookingsBody');
+    const empty = document.getElementById('bookingsEmpty');
+
+    if (bookings.length === 0) {
+      body.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    body.innerHTML = bookings.map(b => `
+      <tr>
+        <td><strong>${b.first_name} ${b.last_name}</strong><br><span style="font-size:11px;color:#6B7B74;">${b.email}${b.phone ? ' · ' + b.phone : ''}</span></td>
+        <td>${b.service}</td>
+        <td>${formatDate(b.appointment_date)}</td>
+        <td>${formatTime(b.appointment_time)}</td>
+        <td>${locationLabel(b.location_type)}${b.location_type === 'mobile' && b.client_address ? '<br><span style="font-size:11px;color:#6B7B74;">' + b.client_address + '</span>' : ''}</td>
+        <td><span class="status-${b.status}">${b.status}</span></td>
+        <td>${b.status === 'confirmed' ? `
+          <button class="action-btn" onclick="openReschedule(${b.id})">Reschedule</button>
+          <button class="action-btn danger" onclick="cancelBooking(${b.id})">Cancel</button>
+        ` : ''}</td>
+      </tr>
+    `).join('');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+async function cancelBooking(id) {
+  if (!confirm('Are you sure you want to cancel this appointment? The client will be notified.')) return;
+  await fetch(`${API}/admin/bookings/${id}/cancel`, { method: 'PUT', headers: headers() });
+  loadBookings();
+}
+
+function openReschedule(id) {
+  document.getElementById('rescheduleId').value = id;
+  document.getElementById('rescheduleModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('rescheduleModal').classList.remove('show');
+}
+
+async function submitReschedule() {
+  const id = document.getElementById('rescheduleId').value;
+  const appointment_date = document.getElementById('rescheduleDate').value;
+  const appointment_time = document.getElementById('rescheduleTime').value;
+  if (!appointment_date || !appointment_time) return alert('Please fill in both date and time');
+  await fetch(`${API}/admin/bookings/${id}/reschedule`, {
+    method: 'PUT', headers: headers(),
+    body: JSON.stringify({ appointment_date, appointment_time })
+  });
+  closeModal();
+  loadBookings();
+}
+
+// SCHEDULE
+async function loadSchedule() {
+  const res = await fetch(`${API}/admin/availability`, { headers: headers() });
+  if (res.status === 401) return;
+  const avail = await res.json();
+  const grid = document.getElementById('availGrid');
+
+  grid.innerHTML = days.map((day, i) => {
+    const existing = avail.find(a => a.day_of_week === i);
+    return `
+      <div class="avail-card">
+        <h3>${day}</h3>
+        <div class="toggle">
+          <input type="checkbox" id="active-${i}" ${existing?.is_active ? 'checked' : ''} />
+          <label for="active-${i}" style="margin:0;font-size:13px;">Available</label>
+        </div>
+        <label>Start Time</label>
+        <input type="time" id="start-${i}" value="${existing?.start_time?.slice(0,5) || '09:00'}" />
+        <label>End Time</label>
+        <input type="time" id="end-${i}" value="${existing?.end_time?.slice(0,5) || '18:00'}" />
+        <button onclick="saveAvailability(${i})">Save</button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function saveAvailability(day) {
+  const is_active = document.getElementById(`active-${day}`).checked;
+  const start_time = document.getElementById(`start-${day}`).value;
+  const end_time = document.getElementById(`end-${day}`).value;
+  await fetch(`${API}/admin/availability`, {
+    method: 'PUT', headers: headers(),
+    body: JSON.stringify({ day_of_week: day, start_time, end_time, is_active })
+  });
+  alert('Schedule updated for ' + days[day]);
+}
+
+// BLOCKED DATES
+async function loadBlockedDates() {
+  const res = await fetch(`${API}/admin/blocked-dates`, { headers: headers() });
+  if (res.status === 401) return;
+  const dates = await res.json();
+  const list = document.getElementById('blockedList');
+  list.innerHTML = dates.map(d => `
+    <div class="blocked-item">
+      <span>${formatDate(d.blocked_date)}${d.reason ? ' — ' + d.reason : ''}</span>
+      <button class="action-btn danger" onclick="unblockDate(${d.id})">Remove</button>
+    </div>
+  `).join('');
+}
+
+async function blockDate() {
+  const blocked_date = document.getElementById('blockDate').value;
+  const reason = document.getElementById('blockReason').value;
+  if (!blocked_date) return alert('Please select a date');
+  await fetch(`${API}/admin/blocked-dates`, {
+    method: 'POST', headers: headers(),
+    body: JSON.stringify({ blocked_date, reason })
+  });
+  document.getElementById('blockDate').value = '';
+  document.getElementById('blockReason').value = '';
+  loadBlockedDates();
+}
+
+async function unblockDate(id) {
+  await fetch(`${API}/admin/blocked-dates/${id}`, { method: 'DELETE', headers: headers() });
+  loadBlockedDates();
+}
+</script>
+</body>
+</html>

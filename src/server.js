@@ -1,0 +1,48 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const cron = require('node-cron');
+const pool = require('./db/pool');
+const send = require('./emails/send');
+const templates = require('./emails/templates');
+
+const app = express();
+
+app.use(cors({ origin: process.env.FRONTEND_URL || '*' }));
+app.use(express.json());
+app.use('/admin', express.static('admin'));
+
+// Routes
+app.use('/api/availability', require('./routes/availability'));
+app.use('/api/bookings', require('./routes/bookings'));
+app.use('/api/admin', require('./routes/admin'));
+
+// Health check
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
+// 24-hour reminder cron — runs every day at 9 AM EST
+cron.schedule('0 9 * * *', async () => {
+  try {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const dateStr = tomorrow.toISOString().split('T')[0];
+
+    const result = await pool.query(
+      "SELECT * FROM bookings WHERE appointment_date = $1 AND status = 'confirmed'",
+      [dateStr]
+    );
+
+    for (const booking of result.rows) {
+      await send(booking.email, templates.reminder(booking));
+    }
+
+    if (result.rows.length > 0) {
+      console.log(`Sent ${result.rows.length} reminder(s) for ${dateStr}`);
+    }
+  } catch (err) {
+    console.error('Reminder cron error:', err);
+  }
+}, { timezone: 'America/New_York' });
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
