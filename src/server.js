@@ -8,14 +8,20 @@ const templates = require('./emails/templates');
 
 const app = express();
 
-app.use(cors({ origin: process.env.FRONTEND_URL || '*' }));
+app.use(cors({
+  origin: [process.env.FRONTEND_URL, 'https://shaun-holden.github.io'].filter(Boolean),
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  credentials: true
+}));
 app.use(express.json());
-app.use('/admin', express.static('admin'));
 
 // Routes
 app.use('/api/availability', require('./routes/availability'));
 app.use('/api/bookings', require('./routes/bookings'));
 app.use('/api/admin', require('./routes/admin'));
+
+// Admin dashboard (served after API routes)
+app.use('/dashboard', express.static('admin'));
 
 // Health check
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
