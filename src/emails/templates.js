@@ -59,6 +59,11 @@ const bookingDetails = (booking) => `
       <td style="padding:10px 0;border-bottom:1px solid #eee;color:#6B7B74;font-size:13px;">Address</td>
       <td style="padding:10px 0;border-bottom:1px solid #eee;font-size:14px;color:#1E2923;">${booking.client_address}</td>
     </tr>` : ''}
+    ${booking.amount ? `
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #eee;color:#6B7B74;font-size:13px;">Amount Paid</td>
+      <td style="padding:10px 0;border-bottom:1px solid #eee;font-size:14px;color:#1E2923;font-weight:500;">$${Number(booking.amount).toLocaleString()}</td>
+    </tr>` : ''}
   </table>
 `;
 

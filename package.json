@@ -16,6 +16,7 @@
     "jsonwebtoken": "^9.0.2",
     "node-cron": "^3.0.3",
     "pg": "^8.13.1",
-    "resend": "^4.1.2"
+    "resend": "^4.1.2",
+    "square": "^44.0.1"
   }
 }
