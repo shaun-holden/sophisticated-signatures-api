@@ -8,8 +8,20 @@ const templates = require('./emails/templates');
 
 const app = express();
 
+const normalizeOrigin = (o) => o && o.trim().replace(/\/+$/, '');
+const ALLOWED_ORIGINS = [
+  'https://sophisticatedsignatures.com',
+  'https://www.sophisticatedsignatures.com',
+  'https://shaun-holden.github.io',
+  process.env.FRONTEND_URL,
+].map(normalizeOrigin).filter(Boolean);
+
 app.use(cors({
-  origin: [process.env.FRONTEND_URL, 'https://shaun-holden.github.io'].filter(Boolean),
+  origin(origin, cb) {
+    // allow non-browser requests (curl, server-to-server) that send no Origin
+    if (!origin) return cb(null, true);
+    return cb(null, ALLOWED_ORIGINS.includes(normalizeOrigin(origin)));
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   credentials: true
 }));
